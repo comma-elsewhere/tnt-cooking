@@ -1,0 +1,490 @@
+[gd_scene format=3 uid="uid://bvmvtw6wkm8ta"]
+
+[sub_resource type="GDScript" id="GDScript_kl1i3"]
+script/source = "class_name DialogueManagerClass
+extends Node
+ 
+signal dialogue_started(dialogue_data: DialogueData)
+signal dialogue_node_changed(node: DialogueNode)
+signal dialogue_finished(dialogue_data: DialogueData)
+signal choice_requested(choices: Array[DialogueChoice])
+signal reward_requested(reward: DialogueReward)
+signal flag_requested(key: String, value: Variant)
+ 
+var current_dialogue: DialogueData = null
+var current_node: DialogueNode = null
+var current_node_index: int = -1
+var is_active: bool = false
+var waiting_for_choice: bool = false
+ 
+func _find_node( dialogue_data: DialogueData, node_id: String ) -> DialogueNode:
+ 
+	if dialogue_data == null:
+		return null
+ 
+	if node_id.is_empty():
+		return null
+ 
+	for node in dialogue_data.nodes:
+		if node == null:
+			continue
+ 
+		if node.id == node_id:
+			return node
+ 
+	return null
+ 
+ 
+func _get_dialogue_priority( node: DialogueNode ) -> int:
+	match node.dialogue_type:
+		DialogueNode.DialogueType.QUEST_COMPLETE:
+			return 100
+ 
+		DialogueNode.DialogueType.QUEST_ACTIVE:
+			return 90
+ 
+		DialogueNode.DialogueType.BOSS_REACTION:
+			return 80
+ 
+		DialogueNode.DialogueType.STORY:
+			return 70
+ 
+		DialogueNode.DialogueType.QUEST:
+			return 60
+ 
+		DialogueNode.DialogueType.NORMAL:
+			return 10
+ 
+	return 0
+ 
+func _select_best_start_node( candidates: Array[DialogueNode] ) -> DialogueNode:
+ 
+	var best_node: DialogueNode = candidates[0]
+	var best_priority := _get_dialogue_priority( best_node )
+ 
+	for node in candidates:
+		var priority := _get_dialogue_priority( node )
+ 
+		if priority > best_priority:
+			best_node = node
+			best_priority = priority
+ 
+	return best_node
+ 
+func _compare_values( actual: Variant, expected: Variant, comparison: DialogueCondition.Comparison ) -> bool:
+ 
+	match comparison:
+		DialogueCondition.Comparison.EQUAL:
+			return actual == expected
+ 
+		DialogueCondition.Comparison.NOT_EQUAL:
+			return actual != expected
+ 
+		DialogueCondition.Comparison.GREATER:
+			return actual > expected
+ 
+		DialogueCondition.Comparison.GREATER_EQUAL:
+			return actual >= expected
+ 
+		DialogueCondition.Comparison.LESS:
+			return actual < expected
+ 
+		DialogueCondition.Comparison.LESS_EQUAL:
+			return actual <= expected
+ 
+	return false
+ 
+func _check_flag_condition( condition: DialogueCondition ) -> bool:
+ 
+	var default_value: Variant = false
+ 
+	if condition.value is not bool:
+		default_value = null
+ 
+	var actual_value = ProgressionManager.get_flag(
+		condition.key,
+		default_value
+	)
+ 
+	return _compare_values(
+		actual_value,
+		condition.value,
+		condition.comparison
+	)
+ 
+func _check_quest_condition(condition: DialogueCondition ) -> bool:
+ 
+	var key := condition.key
+	if not key.begins_with(\"quest.\"):
+		key = \"quest.\" + key
+ 
+	var default_value: Variant = false
+	if condition.value is not bool:
+		default_value = null
+ 
+	var actual_value = ProgressionManager.get_flag( key, default_value )
+ 
+	return _compare_values(
+		actual_value,
+		condition.value,
+		condition.comparison
+	)
+ 
+func _check_item_condition(_condition: DialogueCondition ) -> bool:
+ 
+	push_warning(
+		\"DialogueManager: ITEM conditions are not connected \"
+		+ \"to the inventory system yet.\"
+	)
+ 
+	return false
+ 
+func _check_level_condition( _condition: DialogueCondition ) -> bool:
+ 
+	push_warning(
+		\"DialogueManager: LEVEL conditions are not connected \"
+		+ \"to the LevelSystem yet.\"
+	)
+ 
+	return false
+ 
+func _condition_met( condition: DialogueCondition ) -> bool:
+ 
+	match condition.type:
+		DialogueCondition.ConditionType.FLAG:
+			return _check_flag_condition(condition)
+ 
+		DialogueCondition.ConditionType.QUEST:
+			return _check_quest_condition(condition)
+ 
+		DialogueCondition.ConditionType.ITEM:
+			return _check_item_condition(condition)
+ 
+		DialogueCondition.ConditionType.LEVEL:
+			return _check_level_condition(condition)
+ 
+	return false
+ 
+func _conditions_met( conditions: Array[DialogueCondition] ) -> bool:
+ 
+	for condition in conditions:
+		if condition == null:
+			continue
+ 
+		if not _condition_met(condition):
+			return false
+ 
+	return true
+ 
+func _get_available_choices( choices: Array[DialogueChoice] ) -> Array[DialogueChoice]:
+ 
+	var available: Array[DialogueChoice] = []
+	for choice in choices:
+		if choice == null:
+			continue
+ 
+		if _conditions_met(choice.conditions):
+			available.append(choice)
+ 
+	return available
+ 
+func _process_flags( flags_to_set: Dictionary ) -> void:
+ 
+	for key in flags_to_set:
+		var value = flags_to_set[key]
+ 
+		flag_requested.emit(
+			key,
+			value
+		)
+ 
+		ProgressionManager.set_flag(
+			key,
+			value
+		)
+ 
+func _process_rewards( rewards: Array[DialogueReward] ) -> void:
+ 
+	for reward in rewards:
+		if reward == null:
+			continue
+ 
+		reward_requested.emit(
+			reward
+		)
+ 
+ 
+func _get_seen_flag_key(node: DialogueNode) -> String:
+	return \"dialogue.seen.\" + node.id
+ 
+ 
+func _was_node_seen(node: DialogueNode) -> bool:
+	return ProgressionManager.is_true(_get_seen_flag_key(node))
+ 
+ 
+func _mark_node_seen(node: DialogueNode) -> void:
+	ProgressionManager.set_flag(_get_seen_flag_key(node),true)
+ 
+func end_dialogue() -> void:
+	if not is_active:
+		return
+ 
+	var finished_dialogue := current_dialogue
+ 
+	current_dialogue = null
+	current_node = null
+ 
+	current_node_index = -1
+ 
+	is_active = false
+	waiting_for_choice = false
+ 
+	dialogue_finished.emit(
+		finished_dialogue
+	)
+ 
+func cancel_dialogue() -> void:
+	if not is_active:
+		return
+ 
+	end_dialogue()
+ 
+func is_dialogue_active() -> bool:
+	return is_active
+ 
+ 
+func is_waiting_for_choice() -> bool:
+	return waiting_for_choice
+ 
+ 
+func get_current_node() -> DialogueNode:
+	return current_node
+ 
+ 
+func get_current_dialogue() -> DialogueData:
+	return current_dialogue
+ 
+func _process_node_effects() -> void:
+	if current_node == null:
+		return
+ 
+	_process_flags(
+		current_node.set_flags
+	)
+ 
+	_process_rewards(
+		current_node.rewards
+	)
+ 
+	if current_node.one_shot:
+		_mark_node_seen(
+			current_node
+		)
+ 
+func _can_use_node( node: DialogueNode ) -> bool:
+ 
+	if node == null:
+		return false
+ 
+	if node.one_shot and _was_node_seen(node):
+		return false
+ 
+	return _conditions_met(
+		node.conditions
+	)
+ 
+func _show_current_node() -> void:
+	if current_node == null:
+		end_dialogue()
+		return
+ 
+	dialogue_node_changed.emit(
+		current_node
+	)
+ 
+	if current_node.choices.size() > 0:
+		var available_choices := _get_available_choices(
+			current_node.choices
+		)
+ 
+		if not available_choices.is_empty():
+			waiting_for_choice = true
+ 
+			choice_requested.emit(
+				available_choices
+			)
+ 
+			return
+ 
+	waiting_for_choice = false
+ 
+ 
+func advance() -> void:
+	if not is_active:
+		return
+ 
+	if waiting_for_choice:
+		return
+ 
+	if current_node == null:
+		end_dialogue()
+		return
+ 
+	_process_node_effects()
+ 
+	if current_node.next_node_id.is_empty():
+		end_dialogue()
+		return
+ 
+	var next_node := _find_node(
+		current_dialogue,
+		current_node.next_node_id
+	)
+ 
+	if next_node == null:
+		push_warning(
+			\"DialogueManager: Next node not found: \"
+			+ current_node.next_node_id
+		)
+ 
+		end_dialogue()
+		return
+ 
+	if not _can_use_node(next_node):
+		end_dialogue()
+		return
+ 
+	current_node = next_node
+ 
+	_show_current_node()
+ 
+func _find_start_node(dialogue_data: DialogueData) -> DialogueNode:
+ 
+	if dialogue_data.entry_node_ids.is_empty():
+		push_warning(
+			\"DialogueManager: No entry points configured for \"
+			+ dialogue_data.npc_id
+		)
+ 
+		return null
+ 
+	var candidates: Array[DialogueNode] = []
+ 
+	for node_id in dialogue_data.entry_node_ids:
+		var node := _find_node(
+			dialogue_data,
+			node_id
+		)
+ 
+		if node == null:
+			push_warning(
+				\"DialogueManager: Entry node not found: \"
+				+ node_id
+			)
+ 
+			continue
+ 
+		if not _can_use_node(node):
+			continue
+ 
+		candidates.append(node)
+ 
+	if candidates.is_empty():
+		return null
+ 
+	return _select_best_start_node(candidates)
+ 
+func start_dialogue(dialogue_data: DialogueData) -> bool:
+	if dialogue_data == null:
+		push_warning(\"DialogueManager: DialogueData is null.\")
+		return false
+ 
+	if is_active:
+		push_warning(\"DialogueManager: Dialogue already active.\")
+		return false
+ 
+	var start_node := _find_start_node(dialogue_data)
+ 
+	if start_node == null:
+		push_warning(
+			\"DialogueManager: No valid starting dialogue found for NPC: \"
+			+ dialogue_data.npc_id
+		)
+ 
+		return false
+ 
+	current_dialogue = dialogue_data
+	current_node = start_node
+	current_node_index = -1
+ 
+	is_active = true
+	waiting_for_choice = false
+ 
+	dialogue_started.emit(current_dialogue)
+ 
+	_show_current_node()
+ 
+	return true
+ 
+func select_choice(index: int) -> void:
+	if not is_active:
+		return
+ 
+	if not waiting_for_choice:
+		return
+ 
+	if current_node == null:
+		return
+ 
+	var available_choices := _get_available_choices(
+		current_node.choices
+	)
+ 
+	if index < 0 or index >= available_choices.size():
+		push_warning(
+			\"DialogueManager: Invalid dialogue choice index.\"
+		)
+ 
+		return
+ 
+	var choice := available_choices[index]
+ 
+	waiting_for_choice = false
+ 
+	_process_flags(
+		choice.set_flags
+	)
+ 
+	_process_rewards(
+		choice.rewards
+	)
+ 
+	if choice.next_node_id.is_empty():
+		end_dialogue()
+		return
+ 
+	var next_node := _find_node(
+		current_dialogue,
+		choice.next_node_id
+	)
+ 
+	if next_node == null:
+		push_warning(
+			\"DialogueManager: Choice next node not found: \"
+			+ choice.next_node_id
+		)
+ 
+		end_dialogue()
+		return
+ 
+	if not _can_use_node(next_node):
+		end_dialogue()
+		return
+ 
+	current_node = next_node
+ 
+	_show_current_node()
+"
+
+[node name="DialogueManager" type="Node" unique_id=1396936937]
+script = SubResource("GDScript_kl1i3")

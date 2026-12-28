@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="NpcScene" format=3 uid="uid://33xj5selebae"]
+
+[ext_resource type="Script" uid="uid://di5r0wndbsvo8" path="res://src/utility/resource/npc_data.gd" id="1_0yqw5"]
+[ext_resource type="Script" uid="uid://bymgbtmv22avs" path="res://src/utility/resource/dialogue_scene.gd" id="2_itf37"]
+[ext_resource type="Script" uid="uid://dtt16s0wp1sgj" path="res://src/utility/resource/dialogue_script.gd" id="3_26vdi"]
+[ext_resource type="Script" uid="uid://csi3l7wvvx7y1" path="res://src/utility/resource/dialogue_choice.gd" id="4_obsgx"]
+
+[sub_resource type="Resource" id="Resource_e0ob3"]
+script = ExtResource("1_0yqw5")
+first_letter = "B"
+remaining_name = "ethany"
+metadata/_custom_type_script = "uid://di5r0wndbsvo8"
+
+[sub_resource type="Resource" id="Resource_bxejg"]
+script = ExtResource("3_26vdi")
+npc_lines = Array[String](["oooooohhh a starter choice", "oop and I had more to say here too"])
+metadata/_custom_type_script = "uid://dtt16s0wp1sgj"
+
+[sub_resource type="Resource" id="Resource_8ncsa"]
+script = ExtResource("4_obsgx")
+choice_text = "This would be your first choice."
+npc_response = SubResource("Resource_bxejg")
+metadata/_custom_type_script = "uid://csi3l7wvvx7y1"
+
+[sub_resource type="Resource" id="Resource_72fxr"]
+script = ExtResource("3_26vdi")
+npc_lines = Array[String](["omg another choice", "sooooooooo maany options"])
+metadata/_custom_type_script = "uid://dtt16s0wp1sgj"
+
+[sub_resource type="Resource" id="Resource_bisul"]
+script = ExtResource("4_obsgx")
+choice_text = "here's your second choice"
+npc_response = SubResource("Resource_72fxr")
+metadata/_custom_type_script = "uid://csi3l7wvvx7y1"
+
+[sub_resource type="Resource" id="Resource_wulb1"]
+script = ExtResource("3_26vdi")
+npc_lines = Array[String](["This is example dialogue I am talking right now.", "this is the seocnd thing I want to say", "and I have so much more to say!!!!!", "ok im done"])
+end_choices = Array[ExtResource("4_obsgx")]([SubResource("Resource_8ncsa"), SubResource("Resource_bisul")])
+metadata/_custom_type_script = "uid://dtt16s0wp1sgj"
+
+[resource]
+script = ExtResource("2_itf37")
+npc_data = SubResource("Resource_e0ob3")
+script_array = Array[ExtResource("3_26vdi")]([SubResource("Resource_wulb1")])
+metadata/_custom_type_script = "uid://bymgbtmv22avs"
