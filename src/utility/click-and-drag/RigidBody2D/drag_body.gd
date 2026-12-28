@@ -1,7 +1,6 @@
 class_name DragBody extends RigidBody2D
 
 const DRAG_WEIGHT := 500.0
-const CLICK = preload("uid://dtyj2v15sdmx0")
 
 @export var _front_visible: bool = true
 
@@ -14,7 +13,6 @@ func _ready() -> void:
 	add_to_group("VisibleSquad")
 	_set_mask_layer_collision()
 	add_child(audio)
-	audio.stream = CLICK
 	input_pickable = true
 	input_event.connect(_mouse_event)
 	

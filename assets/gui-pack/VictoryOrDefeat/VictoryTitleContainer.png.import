@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cfqvvj6swe0oe"
-path="res://.godot/imported/VictoryTitleContainer.png-603f292fa99e624d437878e7d011ce80.ctex"
+path="res://.godot/imported/VictoryTitleContainer.png-d8ef8df17a36a392ad4ff6c722cf8f77.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/gui/VictoryOrDefeat/VictoryTitleContainer.png"
-dest_files=["res://.godot/imported/VictoryTitleContainer.png-603f292fa99e624d437878e7d011ce80.ctex"]
+source_file="res://assets/gui-pack/VictoryOrDefeat/VictoryTitleContainer.png"
+dest_files=["res://.godot/imported/VictoryTitleContainer.png-d8ef8df17a36a392ad4ff6c722cf8f77.ctex"]
 
 [params]
 
 compress/mode=0
 compress/high_quality=false
+compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
@@ -25,6 +26,8 @@ compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=false
 mipmaps/limit=-1
+mipmaps/preserve_alpha_test_coverage=false
+mipmaps/alpha_test_threshold=0.5
 roughness/mode=0
 roughness/src_normal=""
 process/channel_remap/red=0

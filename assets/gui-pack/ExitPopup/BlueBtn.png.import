@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dhsxp7hbi14me"
-path="res://.godot/imported/BlueBtn.png-d538efbdffdf00539ef317558cc9fd4a.ctex"
+path="res://.godot/imported/BlueBtn.png-1fb55a21c53e60e5e49048cabc2f4987.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/gui/ExitPopup/BlueBtn.png"
-dest_files=["res://.godot/imported/BlueBtn.png-d538efbdffdf00539ef317558cc9fd4a.ctex"]
+source_file="res://assets/gui-pack/ExitPopup/BlueBtn.png"
+dest_files=["res://.godot/imported/BlueBtn.png-1fb55a21c53e60e5e49048cabc2f4987.ctex"]
 
 [params]
 
 compress/mode=0
 compress/high_quality=false
+compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
@@ -25,6 +26,8 @@ compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=false
 mipmaps/limit=-1
+mipmaps/preserve_alpha_test_coverage=false
+mipmaps/alpha_test_threshold=0.5
 roughness/mode=0
 roughness/src_normal=""
 process/channel_remap/red=0

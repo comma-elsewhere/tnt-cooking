@@ -3,20 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dqt5f57hkrrui"
-path="res://.godot/imported/GreenBtnPressed.png-c5c9d9054ced9e0e7e9efedffbd7a5e9.ctex"
+path="res://.godot/imported/GreenBtnPressed.png-5b8b8587b8d7dd28dcc80c06d0264770.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/gui/GreenBtnPressed.png"
-dest_files=["res://.godot/imported/GreenBtnPressed.png-c5c9d9054ced9e0e7e9efedffbd7a5e9.ctex"]
+source_file="res://assets/gui-pack/GreenBtnPressed.png"
+dest_files=["res://.godot/imported/GreenBtnPressed.png-5b8b8587b8d7dd28dcc80c06d0264770.ctex"]
 
 [params]
 
 compress/mode=0
 compress/high_quality=false
+compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
@@ -25,6 +26,8 @@ compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=false
 mipmaps/limit=-1
+mipmaps/preserve_alpha_test_coverage=false
+mipmaps/alpha_test_threshold=0.5
 roughness/mode=0
 roughness/src_normal=""
 process/channel_remap/red=0
