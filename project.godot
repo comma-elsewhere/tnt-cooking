@@ -48,6 +48,7 @@ enabled=PackedStringArray("res://addons/phantom_camera/plugin.cfg", "res://addon
 [gui]
 
 common/auto_focus_strategy=1
+theme/custom="uid://dwxg3frkspf1k"
 
 [input]
 
