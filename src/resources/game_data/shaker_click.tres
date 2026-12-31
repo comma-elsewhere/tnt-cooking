@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ShakerPreset3D" format=3 uid="uid://cyiygcxj3skhl"]
+
+[ext_resource type="Script" uid="uid://bm2rtd815menw" path="res://addons/shaker/data/Vector3/BaseShakerType3D.gd" id="1_vr5w6"]
+[ext_resource type="Script" uid="uid://bvn0ga8kvywxr" path="res://addons/shaker/data/Vector3/ShakerTypeSineWave3D.gd" id="2_s5m1v"]
+[ext_resource type="Script" uid="uid://d2ltkja2fwg1c" path="res://addons/shaker/data/Vector3/ShakerPreset3D.gd" id="3_vfw7b"]
+
+[sub_resource type="Resource" id="Resource_ttu5r"]
+script = ExtResource("2_s5m1v")
+amplitude = Vector3(0.3, 0.05, 0.1)
+metadata/_custom_type_script = "uid://bvn0ga8kvywxr"
+
+[resource]
+script = ExtResource("3_vfw7b")
+ScaleShake = Array[ExtResource("1_vr5w6")]([SubResource("Resource_ttu5r")])
+metadata/_custom_type_script = "uid://d2ltkja2fwg1c"
