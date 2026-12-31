@@ -33,7 +33,6 @@ boot_splash/minimum_display_time=1
 
 [autoload]
 
-PhantomCameraManager="*res://addons/phantom_camera/scripts/managers/phantom_camera_manager.gd"
 Shaker="*res://addons/shaker/src/Shaker.gd"
 
 [display]
@@ -44,7 +43,7 @@ window/stretch/mode="canvas_items"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/minimize_html_build/plugin.cfg", "res://addons/phantom_camera/plugin.cfg", "res://addons/resources_spreadsheet_view/plugin.cfg", "res://addons/shaker/plugin.cfg", "res://addons/smash_the_mesh/plugin.cfg", "res://addons/thoth/plugin.cfg")
+enabled=PackedStringArray("res://addons/resources_spreadsheet_view/plugin.cfg", "res://addons/shaker/plugin.cfg", "res://addons/smash_the_mesh/plugin.cfg", "res://addons/thoth/plugin.cfg")
 
 [gui]
 

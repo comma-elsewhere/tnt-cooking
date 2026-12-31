@@ -1,5 +1,5 @@
-class_name ClickArea
-extends Area3D
+class_name ClickAreaParticleShaker
+extends ClickArea
 
 const BOOP_NOISE := preload("uid://bfrmo83urf6g8")
 
@@ -9,7 +9,7 @@ const BOOP_NOISE := preload("uid://bfrmo83urf6g8")
 @onready var _audio_boop := AudioStreamPlayer3D.new()
 
 func _ready() -> void:
-	input_event.connect(_mouse_event)
+	super()
 	_audio_boop.stream = BOOP_NOISE
 	add_child(_audio_boop)
 	
